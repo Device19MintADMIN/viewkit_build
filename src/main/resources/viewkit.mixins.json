@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.viewkit.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["GameRendererMixin", "MouseHandlerMixin", "EntityMixin", "CameraMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
