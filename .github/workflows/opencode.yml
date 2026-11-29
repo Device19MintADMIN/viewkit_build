@@ -80,10 +80,36 @@ jobs:
           Task Instructions:
           $TASK_PROMPT"
 
-          opencode run \
-            --standalone \
-            --model openrouter/baidu/ernie-5.5-flash-preview:free \
-            "$PROMPT"
+          # Expanded array of free models to try in order of preference
+          MODELS=(
+            "openrouter/baidu/ernie-5.5-flash-preview:free"
+            "openrouter/cohere/north-mini-code:free"
+            "openrouter/qwen/qwen3.8-27b:free"
+            "openrouter/google/gemma-4-31b-it:free"
+            "openrouter/nvidia/nemotron-3.5-lightning:free"
+            "openrouter/poolside/laguna-s-2.1:free"
+            "openrouter/thinkingmachines/inkling:free"
+            "openrouter/recursive/flint-v1.0:free"
+            "openrouter/google/gemma-4-26b-a4b-it:free"
+            "openrouter/free"
+          )
+
+          SUCCESS=0
+          for MODEL in "${MODELS[@]}"; do
+            echo "Attempting execution with model: $MODEL"
+            if opencode run --standalone --model "$MODEL" "$PROMPT"; then
+              echo "Task successfully completed using $MODEL"
+              SUCCESS=1
+              break
+            else
+              echo "Model $MODEL failed or rate-limited. Trying next model..."
+            fi
+          done
+
+          if [ $SUCCESS -eq 0 ]; then
+            echo "All OpenRouter free models failed or hit rate limits."
+            exit 1
+          fi
 
       - name: Commit changes and open Pull Request
         env:
