@@ -3,33 +3,37 @@ name: OpenCode Agent
 on:
   issue_comment:
     types: [created]
-  pull_request_review_comment:
-    types: [created]
 
 permissions:
-  contents: write
-  issues: write
-  pull-requests: write
+  contents: read
+  issues: read
 
 jobs:
   opencode:
     if: |
       github.actor == github.repository_owner &&
-      (
-        contains(github.event.comment.body, '/opencode') ||
-        contains(github.event.comment.body, '/oc')
-      )
+      contains(github.event.comment.body, '/opencode')
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run OpenCode
-        uses: dceoy/opencode-action@v1.1.0
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install OpenCode CLI
+        run: npm install -g @opencode/cli
+
+      - name: Inspect repository with AI
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          GITHUB_TOKEN: ${{ github.token }}
-        with:
-          model: openrouter/baidu/ernie-5.5-flash-preview:free
-          use-github-token: true
+          TASK: ${{ github.event.comment.body }}
+        run: |
+          opencode run \
+            --standalone \
+            --agent plan \
+            --model openrouter/baidu/ernie-5.5-flash-preview:free \
+            "$TASK"
