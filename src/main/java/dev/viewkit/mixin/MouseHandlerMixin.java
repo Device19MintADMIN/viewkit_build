@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MouseHandlerMixin {
     @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
     private void viewkit$scroll(long window, double xOffset, double yOffset, CallbackInfo ci) {
-        if (ZoomController.isActive() && Minecraft.getInstance().screen == null && yOffset != 0) {
+        if (ZoomController.isActive() && Minecraft.getInstance().gui.screen() == null && yOffset != 0) {
             ZoomController.scroll(yOffset);
             ci.cancel(); // don't change hotbar slot while zooming
         }
