@@ -121,6 +121,22 @@ jobs:
           git push --force-with-lease -u origin "$BRANCH_NAME"
 
           if gh pr view "$BRANCH_NAME" --json number >/dev/null 2>&1; then
+            echo "PR already exists for $BRANCH_NAME."
+          else
+            gh pr create \
+              --base "$DEFAULT_BRANCH" \
+              --head "$BRANCH_NAME" \
+              --title "Issue #${ISSUE_NUMBER}: ${ISSUE_TITLE}" \
+              --body "Automated implementation for #${ISSUE_NUMBER} by OpenCode.
+
+          Closes #${ISSUE_NUMBER}"
+          fi
+
+          git add -A
+          git commit -m "feat: implement #${ISSUE_NUMBER} via OpenCode"
+          git push --force-with-lease -u origin "$BRANCH_NAME"
+
+          if gh pr view "$BRANCH_NAME" --json number >/dev/null 2>&1; then
             echo "PR already exists; branch updated."
           else
             gh pr create \
