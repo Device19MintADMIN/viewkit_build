@@ -70,6 +70,7 @@ jobs:
       - name: Implement task with OpenCode
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
           TASK_PROMPT: ${{ steps.prompt.outputs.TASK }}
         run: |
@@ -80,18 +81,12 @@ jobs:
           Task Instructions:
           $TASK_PROMPT"
 
-          # Expanded array of free models to try in order of preference
+          # OpenRouter models first, with direct Google Gemini as a key fallback
           MODELS=(
             "openrouter/baidu/ernie-5.5-flash-preview:free"
-            "openrouter/cohere/north-mini-code:free"
-            "openrouter/qwen/qwen3.8-27b:free"
-            "openrouter/google/gemma-4-31b-it:free"
             "openrouter/nvidia/nemotron-3.5-lightning:free"
-            "openrouter/poolside/laguna-s-2.1:free"
-            "openrouter/thinkingmachines/inkling:free"
-            "openrouter/recursive/flint-v1.0:free"
             "openrouter/google/gemma-4-26b-a4b-it:free"
-            "openrouter/free"
+            "google/gemini-2.5-flash"
           )
 
           SUCCESS=0
@@ -107,7 +102,7 @@ jobs:
           done
 
           if [ $SUCCESS -eq 0 ]; then
-            echo "All OpenRouter free models failed or hit rate limits."
+            echo "All configured models failed or hit API limits."
             exit 1
           fi
 
@@ -118,7 +113,6 @@ jobs:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
         run: |
-          # Remove build output folders if present before staging
           rm -rf .gradle build
 
           if [ -z "$(git status --porcelain)" ]; then
