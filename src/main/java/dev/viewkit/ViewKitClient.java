@@ -26,7 +26,7 @@ public class ViewKitClient implements ClientModInitializer {
     }
 
     private static void tick(Minecraft mc) {
-        boolean inWorld = mc.player != null && mc.screen == null;
+        boolean inWorld = mc.player != null && mc.gui.screen() == null;
 
         ZoomController.setActive(inWorld && ZOOM.isDown());
 
@@ -43,7 +43,7 @@ public class ViewKitClient implements ClientModInitializer {
         // Keep toggled sneak alive through inventories/menus (old pre-1.21.9 behaviour).
         if (mc.player != null && ViewKitConfig.I.keepSneakInGuis && mc.options.toggleCrouch().get()) {
             KeyMapping shift = mc.options.keyShift;
-            if (mc.screen == null) {
+            if (mc.gui.screen() == null) {
                 sneakWanted = shift.isDown();
             } else if (sneakWanted && !shift.isDown()) {
                 shift.setDown(true); // toggle-type key: flips back on
