@@ -21,7 +21,7 @@ public class ViewKitClient implements ClientModInitializer {
         ZOOM = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.viewkit.zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, cat));
         FREELOOK = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.viewkit.freelook", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, cat));
+                new KeyMapping("key.viewkit.freelook", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, cat));
         ClientTickEvents.END_CLIENT_TICK.register(ViewKitClient::tick);
     }
 
