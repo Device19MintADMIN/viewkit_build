@@ -11,12 +11,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class ViewKitClient implements ClientModInitializer {
     public static KeyMapping ZOOM, FREELOOK;
-    /** Read by KeyboardInputMixin: force the sneak input while a menu is open. */
-    public static volatile boolean forceSneak;
-
     private static boolean freelookToggled;
-    private static boolean sneakWanted;
-    private static boolean screenWasOpen;
 
     @Override
     public void onInitializeClient() {
@@ -44,29 +39,5 @@ public class ViewKitClient implements ClientModInitializer {
             want = FREELOOK.isDown();
         }
         FreelookController.setActive(inWorld && want, mc);
-
-        tickSneak(mc, screenOpen);
-    }
-
-    /**
-     * Toggle-sneak that survives menus. While a menu is open we force the sneak input
-     * (no key toggling, so no flicker). When the menu closes we restore the toggle once.
-     */
-    private static void tickSneak(Minecraft mc, boolean screenOpen) {
-        if (mc.player == null || !ViewKitConfig.I.keepSneakInGuis || !mc.options.toggleCrouch().get()) {
-            sneakWanted = false;
-            forceSneak = false;
-            screenWasOpen = screenOpen;
-            return;
-        }
-        KeyMapping shift = mc.options.keyShift;
-        if (!screenOpen) {
-            if (screenWasOpen && sneakWanted && !shift.isDown()) {
-                shift.setDown(true); // toggle-type key: flips back ON exactly once
-            }
-            sneakWanted = shift.isDown();
-        }
-        forceSneak = screenOpen && sneakWanted;
-        screenWasOpen = screenOpen;
     }
 }
